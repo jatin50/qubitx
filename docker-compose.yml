@@ -1,0 +1,40 @@
+version: "3.9"
+
+services:
+
+  api:
+    build: .
+    container_name: matchwise_api
+    depends_on:
+      - redis
+      - db
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./app:/app/app
+
+  worker:
+    build: .
+    container_name: matchwise_worker
+    command: celery -A celery_app.celery worker --loglevel=info --concurrency=4
+    depends_on:
+      - redis
+      - db
+    volumes:
+      - ./app:/app/app
+
+  redis:
+    image: redis:7
+    container_name: matchwise_redis
+    ports:
+      - "6379:6379"
+
+  db:
+    image: postgres:15
+    container_name: matchwise_db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: matchwise
+    ports:
+      - "5432:5432"
